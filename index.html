@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vector Testnet Dashboard — Apex Fusion Foundation</title>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111520;
+      --surface2: #161b27;
+      --border: #1e2535;
+      --accent: #3b82f6;
+      --accent2: #8b5cf6;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px; color: #fff;
+    }
+    header h1 { font-size: 16px; font-weight: 600; }
+    header p { font-size: 12px; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .status-text { font-size: 12px; color: var(--green); }
+    .refresh-info { font-size: 11px; color: var(--muted); }
+    #countdown { font-variant-numeric: tabular-nums; }
+
+    /* Layout */
+    main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .grid-full { margin-bottom: 24px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .card-value {
+      font-size: 26px;
+      font-weight: 700;
+      font-family: var(--mono);
+      line-height: 1.2;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: var(--mono);
+    }
+    .card-accent { border-top: 2px solid var(--accent); }
+    .card-accent2 { border-top: 2px solid var(--accent2); }
+    .card-green { border-top: 2px solid var(--green); }
+    .card-yellow { border-top: 2px solid var(--yellow); }
+
+    /* Section headers */
+    .section-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-header h2 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+    .section-header hr {
+      flex: 1; border: none; border-top: 1px solid var(--border);
+    }
+
+    /* Progress bar */
+    .progress-wrap { margin-top: 10px; }
+    .progress-label {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--muted); margin-bottom: 4px;
+      font-family: var(--mono);
+    }
+    .progress-bar {
+      height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      transition: width .5s ease;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead th {
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted);
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+    tbody td {
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .rank {
+      font-weight: 700; color: var(--accent);
+      text-align: center; width: 40px;
+    }
+    .rank-1 { color: #f59e0b; }
+    .rank-2 { color: #94a3b8; }
+    .rank-3 { color: #b45309; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+    .badge-delegated { background: #1e3a5f; color: #60a5fa; }
+    .badge-unregistered { background: #1a1a2e; color: var(--muted); }
+    .badge-genesis { background: #2d1b69; color: #a78bfa; }
+
+    /* Tx card */
+    .tx-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .tx-hash {
+      font-family: var(--mono); font-size: 13px;
+      color: var(--accent); word-break: break-all;
+      margin-bottom: 16px;
+    }
+    .tx-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .tx-field label {
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted); display: block; margin-bottom: 3px;
+    }
+    .tx-field span {
+      font-family: var(--mono); font-size: 13px;
+    }
+    .tx-outputs { margin-top: 16px; }
+    .tx-output-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: 12px;
+    }
+    .tx-output-addr { color: var(--accent); }
+    .tx-output-val { color: var(--green); font-weight: 600; }
+
+    /* Skeleton loading */
+    .skel {
+      background: linear-gradient(90deg, var(--border) 25%, var(--surface2) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* Error */
+    .error-banner {
+      background: #2d0f0f; border: 1px solid #ef4444;
+      color: #fca5a5; border-radius: 8px; padding: 12px 16px;
+      font-size: 12px; margin-bottom: 16px; display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 500px) {
+      .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    footer {
+      text-align: center; padding: 24px;
+      color: var(--muted); font-size: 11px;
+      border-top: 1px solid var(--border); margin-top: 8px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo">AF</div>
+    <div>
+      <h1>Vector Testnet</h1>
+      <p>Apex Fusion Foundation</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot" id="statusDot"></div>
+    <span class="status-text" id="statusText">Live</span>
+    <span class="refresh-info">Refreshes in <span id="countdown">30</span>s</span>
+  </div>
+</header>
+
+<main>
+  <div class="error-banner" id="errorBanner"></div>
+
+  <!-- KPI row -->
+  <div class="grid-4">
+    <div class="card card-accent">
+      <div class="card-title">Block Height</div>
+      <div class="card-value" id="blockHeight">—</div>
+      <div class="card-sub" id="blockHash">loading…</div>
+    </div>
+    <div class="card card-accent2">
+      <div class="card-title">Epoch</div>
+      <div class="card-value" id="epoch">—</div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="epochSlot">slot —</span>
+          <span id="epochPct">—%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="epochBar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">Absolute Slot</div>
+      <div class="card-value" id="absSlot">—</div>
+      <div class="card-sub" id="blockTime">—</div>
+    </div>
+    <div class="card card-yellow">
+      <div class="card-title">Protocol</div>
+      <div class="card-value" id="protocol">—</div>
+      <div class="card-sub">Conway era · PlutusV1/V2/V3</div>
+    </div>
+  </div>
+
+  <!-- Supply row -->
+  <div class="section-header"><h2>Supply</h2><hr/></div>
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-title">Total Supply</div>
+      <div class="card-value" id="supply">—</div>
+      <div class="card-sub">AP3X</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Circulating</div>
+      <div class="card-value" id="circulation">—</div>
+      <div class="card-sub">AP3X</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Treasury</div>
+      <div class="card-value" id="treasury">—</div>
+      <div class="card-sub">AP3X</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Reserves</div>
+      <div class="card-value" id="reserves">—</div>
+      <div class="card-sub">AP3X</div>
+    </div>
+  </div>
+
+  <!-- Protocol params + pools -->
+  <div class="section-header"><h2>Protocol Parameters</h2><hr/></div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Fee Formula</div>
+      <div class="card-value" id="feeFormula" style="font-size:16px">—</div>
+      <div class="card-sub">min_fee_a × bytes + min_fee_b</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Max Tx / Block Size</div>
+      <div class="card-value" id="txBlockSize" style="font-size:16px">—</div>
+      <div class="card-sub">bytes</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Coins per UTxO Byte</div>
+      <div class="card-value" id="coinsPerByte">—</div>
+      <div class="card-sub">microAP3X</div>
+    </div>
+  </div>
+
+  <!-- Latest transaction -->
+  <div class="section-header"><h2>Latest Transaction</h2><hr/></div>
+  <div class="grid-full">
+    <div class="tx-card">
+      <div class="tx-hash" id="txHash">loading…</div>
+      <div class="tx-grid">
+        <div class="tx-field"><label>Block</label><span id="txBlock">—</span></div>
+        <div class="tx-field"><label>Epoch / Slot</label><span id="txEpochSlot">—</span></div>
+        <div class="tx-field"><label>Timestamp</label><span id="txTime">—</span></div>
+        <div class="tx-field"><label>Size</label><span id="txSize">—</span></div>
+        <div class="tx-field"><label>Fee</label><span id="txFee">—</span></div>
+        <div class="tx-field"><label>Total Output</label><span id="txOutput">—</span></div>
+      </div>
+      <div class="tx-outputs" id="txOutputs"></div>
+    </div>
+  </div>
+
+  <!-- Top 10 wallets -->
+  <div class="section-header"><h2>Top 10 Wallets by AP3X Balance</h2><hr/></div>
+  <div class="grid-full">
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:center">#</th>
+              <th>Stake Address</th>
+              <th style="text-align:right">Balance (AP3X)</th>
+              <th style="text-align:right">UTxO (AP3X)</th>
+              <th style="text-align:right">Rewards (AP3X)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="walletsBody">
+            <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Vector Testnet · Apex Fusion Foundation ·
+  Data via <a href="https://koios.vector.testnet.apexfusion.org/api/v1" target="_blank">Koios API</a> ·
+  Auto-refreshes every 30 seconds
+</footer>
+
+<script>
+const KOIOS = 'https://koios.vector.testnet.apexfusion.org/api/v1';
+const EPOCH_LENGTH = 86400;
+
+// All known stake addresses (sorted by first-seen balance, top ones first)
+const STAKE_ADDRESSES = [
+  'stake1uy5zzjnytcz0xt3fduqfvec4z7xnvsz05r4xwwat4ytlyqgu2hafh',
+  'stake1ux6wv3azlk8xpyvahy0nwk8hce78d38w8tnj30nc0xv48gcwpreay',
+  'stake1ux44vr2az67lhpf4t05gaf2nc6tnz730d3etn633sunxw6gaqk0ksk',
+  'stake1uygevdqhq4p6wwjgl59kuw9fddfqndrn6cgf9sk5aytt4fsvxegun',
+  'stake1ux80dmqfseex2a3fpsxs4eyt8q4mx0ylgd4qtzuyzzytuusf8np5a',
+  'stake1uydzhhxx4k2hfs44hnhr9vwuk9tdc2z6zkyznt39a7rkd3cqgnyld',
+  'stake1u8n52m7ld4ug3zrelfctqdg96yd37na9fdx0zvh3hmm7n5ql863qx',
+  'stake1u966fxx764dfrx9kvpukqqgmt0cadfve6l7t9amt2j5dvscws0f03',
+  'stake1u9c0k3t2msqrpcuyurvjdepxp6qml78hxcjge3jekj7eqdq0e74ml',
+  'stake1u9djwuwhnhxhtrhfjtjmgc7u0g027q2gff5jk5vgjf2sz7sry4r2t',
+  'stake1u8re8grvm058zxhg0fu2js22fvkmyzg0wzv0a864ezh4vtgfwskjp',
+  'stake1u9wtcdrpfl2mlggetarruc5awuu05pwn05wzg4rzwed2ekgf8x6e7',
+  'stake1uy2esek8d8vsh745cycdnphndfktkk029whaxvdsvczxeusxm9cxs',
+  'stake1u809mq3w20pfylwexwga3mcwrdkxcqlxglmgzgewgd57sgs6cjxfg',
+  'stake1u99wazt43sr76ury993343xkuk0xzl2e753dn2nwu5x9f5qh66erq',
+  'stake1uy7umyh77kqyrgdvj7hxfexw6dxarhpvft8j54czaf9cdpg9mf6hx',
+  'stake1uyst4sylm8pjme0edkas76fnvq999m0sjl5kjw5hrxt9ukq9rdwcs',
+  'stake1u8t0xre0gc3lxpu9jetvcvzm9jx3euj7lpfrw562yxms5qcjarvrd',
+  'stake1uyfxgqmj4l3w9ld4enxkceq4ugperwqrxgm6qc6ya80stqqr5n7jy',
+  'stake1u9cvenp8jgmmlagwly9zm4jhfh47clyg52rc3ty3d049e5q8yz2zn',
+];
+
+// Genesis wallet address (used to find latest tx)
+const GENESIS_ADDR = 'addr1q94scnmmrpvfwap709ra8t2tp0h2u2m6px762tzjcku62zfgy99xghsy7vhzjmcqjen329udxeqylg82vua6h2gh7gqsd322nr';
+
+function fmt(n, decimals = 2) {
+  if (n === null || n === undefined) return '—';
+  return Number(n).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+function ap3x(lovelace) { return fmt(Number(lovelace) / 1_000_000); }
+function ap3xCompact(lovelace) {
+  const v = Number(lovelace) / 1_000_000;
+  if (v >= 1_000_000_000) return fmt(v / 1_000_000_000) + 'B';
+  if (v >= 1_000_000) return fmt(v / 1_000_000) + 'M';
+  if (v >= 1_000) return fmt(v / 1_000) + 'K';
+  return fmt(v);
+}
+function shortHash(h) { return h ? h.slice(0, 12) + '…' + h.slice(-8) : '—'; }
+function tsToDate(ts) {
+  if (!ts) return '—';
+  return new Date(ts * 1000).toLocaleString('en-GB', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }) + ' UTC';
+}
+
+async function get(path) {
+  const r = await fetch(KOIOS + path);
+  if (!r.ok) throw new Error(`GET ${path} → ${r.status}`);
+  return r.json();
+}
+async function post(path, body) {
+  const r = await fetch(KOIOS + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error(`POST ${path} → ${r.status}`);
+  return r.json();
+}
+
+function set(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+function setHTML(id, html) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+
+async function refresh() {
+  const dot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  dot.style.background = '#eab308';
+  dot.style.boxShadow = '0 0 6px #eab308';
+  statusText.textContent = 'Updating…';
+  statusText.style.color = '#eab308';
+
+  try {
+    const [tip, epochParams, totals] = await Promise.all([
+      get('/tip'),
+      get('/epoch_params'),
+      get('/totals'),
+    ]);
+
+    // Chain tip
+    const t = tip[0];
+    set('blockHeight', Number(t.block_no).toLocaleString());
+    set('blockHash', shortHash(t.hash));
+    set('epoch', t.epoch_no);
+    const pct = ((t.epoch_slot / EPOCH_LENGTH) * 100).toFixed(1);
+    set('epochSlot', 'slot ' + Number(t.epoch_slot).toLocaleString());
+    set('epochPct', pct + '%');
+    document.getElementById('epochBar').style.width = pct + '%';
+    set('absSlot', Number(t.abs_slot).toLocaleString());
+    set('blockTime', tsToDate(t.block_time));
+
+    // Protocol
+    const p = epochParams[0];
+    set('protocol', `v${p.protocol_major}.${p.protocol_minor}`);
+    set('feeFormula', `${p.min_fee_a} × bytes + ${p.min_fee_b}`);
+    set('txBlockSize', `${Number(p.max_tx_size).toLocaleString()} / ${Number(p.max_block_size).toLocaleString()}`);
+    set('coinsPerByte', Number(p.coins_per_utxo_size).toLocaleString());
+
+    // Supply
+    const s = totals[0];
+    set('supply', ap3xCompact(s.supply));
+    set('circulation', ap3xCompact(s.circulation));
+    set('treasury', ap3xCompact(s.treasury));
+    set('reserves', ap3xCompact(s.reserves));
+
+    // Latest tx — get from genesis wallet tx history
+    const txList = await post('/address_txs', {
+      _addresses: [GENESIS_ADDR],
+      _after_block_height: 0
+    });
+    if (txList && txList.length > 0) {
+      const latestTxHash = txList[0].tx_hash;
+      set('txHash', latestTxHash);
+      const txInfo = await post('/tx_info', { _tx_hashes: [latestTxHash] });
+      const tx = txInfo[0];
+      set('txBlock', Number(tx.block_height).toLocaleString());
+      set('txEpochSlot', `${tx.epoch_no} / ${Number(tx.absolute_slot).toLocaleString()}`);
+      set('txTime', tsToDate(tx.tx_timestamp));
+      set('txSize', `${tx.tx_size} bytes`);
+      set('txFee', ap3x(tx.fee) + ' AP3X');
+      set('txOutput', ap3x(tx.total_output) + ' AP3X');
+
+      // Outputs
+      const outputs = tx.outputs || [];
+      const outHTML = outputs.map(o => `
+        <div class="tx-output-row">
+          <span class="tx-output-addr" title="${o.payment_addr?.bech32 || ''}">
+            ${shortHash(o.payment_addr?.bech32 || '')}
+          </span>
+          <span class="tx-output-val">${ap3x(o.value)} AP3X</span>
+        </div>
+      `).join('');
+      setHTML('txOutputs', `<div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;padding-top:12px;margin-bottom:4px">Outputs (${outputs.length})</div>` + outHTML);
+    }
+
+    // Top wallets
+    const accounts = await post('/account_info', { _stake_addresses: STAKE_ADDRESSES });
+    accounts.sort((a, b) => Number(b.total_balance) - Number(a.total_balance));
+    const top10 = accounts.slice(0, 10);
+
+    const GENESIS_STAKE = 'stake1uy5zzjnytcz0xt3fduqfvec4z7xnvsz05r4xwwat4ytlyqgu2hafh';
+
+    const rows = top10.map((acc, i) => {
+      const rank = i + 1;
+      const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank';
+      const isGenesis = acc.stake_address === GENESIS_STAKE;
+      let badge;
+      if (isGenesis) badge = `<span class="badge badge-genesis">Genesis</span>`;
+      else if (acc.delegated_pool) badge = `<span class="badge badge-delegated">Delegated</span>`;
+      else badge = `<span class="badge badge-unregistered">Unregistered</span>`;
+
+      return `<tr>
+        <td class="rank ${rankClass}">${rank}</td>
+        <td title="${acc.stake_address}" style="color:var(--accent)">${shortHash(acc.stake_address)}</td>
+        <td style="text-align:right">${ap3x(acc.total_balance)}</td>
+        <td style="text-align:right">${ap3x(acc.utxo)}</td>
+        <td style="text-align:right">${ap3x(acc.rewards_available)}</td>
+        <td>${badge}</td>
+      </tr>`;
+    }).join('');
+    setHTML('walletsBody', rows);
+
+    // All good
+    dot.style.background = 'var(--green)';
+    dot.style.boxShadow = '0 0 6px var(--green)';
+    statusText.textContent = 'Live';
+    statusText.style.color = 'var(--green)';
+    document.getElementById('errorBanner').style.display = 'none';
+
+  } catch (err) {
+    console.error(err);
+    dot.style.background = 'var(--red)';
+    dot.style.boxShadow = '0 0 6px var(--red)';
+    statusText.textContent = 'Error';
+    statusText.style.color = 'var(--red)';
+    const banner = document.getElementById('errorBanner');
+    banner.style.display = 'block';
+    banner.textContent = 'API error: ' + err.message + ' — retrying in 30s';
+  }
+}
+
+// Countdown timer
+let secondsLeft = 30;
+function tick() {
+  set('countdown', secondsLeft);
+  secondsLeft--;
+  if (secondsLeft < 0) {
+    secondsLeft = 30;
+    refresh();
+  }
+}
+setInterval(tick, 1000);
+
+// Initial load
+refresh();
+</script>
+</body>
+</html>
